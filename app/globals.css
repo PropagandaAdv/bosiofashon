@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bosio-red: #e2001a;
+  --color-ink: #1a1a1a;
+  --color-muted: #58585a;
+  --color-canvas: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-hairline: rgb(26 26 26 / 0.1);
+  --color-line: rgb(26 26 26 / 0.4);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --spacing-18: 4.5rem;
+  --spacing-24: 6rem;
+  --spacing-32: 8rem;
+  --spacing-48: 12rem;
+
+  --animate-grain: grain 64s steps(8) infinite;
+  @keyframes grain {
+    0% { transform: translate3d(0, 0, 0); }
+    12.5% { transform: translate3d(-3%, 2%, 0); }
+    25% { transform: translate3d(2%, -3%, 0); }
+    37.5% { transform: translate3d(-2%, 3%, 0); }
+    50% { transform: translate3d(3%, 1%, 0); }
+    62.5% { transform: translate3d(-1%, -2%, 0); }
+    75% { transform: translate3d(2%, 2%, 0); }
+    87.5% { transform: translate3d(-3%, -1%, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+
+  --animate-marquee: marquee 80s linear infinite;
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+}
+
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-bosio-red);
+  outline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  a, button, select, input[type="checkbox"] + label { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-grain, .animate-marquee { animation: none !important; }
+}
+
+::selection { background: var(--color-bosio-red); color: #fff; }
