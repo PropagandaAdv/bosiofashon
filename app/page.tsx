@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { AnimatePresence, animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight, ArrowUpRight, Briefcase, Clock, Heart, Menu, MapPin, Navigation, Phone, Sparkles, X,
 } from "lucide-react";
@@ -457,7 +457,7 @@ function Hero() {
     <section aria-label="Bosio Fashion" className="relative isolate flex h-[100svh] min-h-[620px] w-full items-end overflow-hidden bg-ink">
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-muted via-ink to-ink" />
       <div className="absolute inset-0 -z-10">
-        <Pic src="/images/hero.webp" alt="" sizes="100vw" priority />
+        <Pic src="/images/hero.webp" alt="" sizes="100vw" priority className="object-[78%_center] lg:object-center" />
       </div>
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/80 via-ink/20 to-ink/30" />
 
@@ -692,16 +692,50 @@ function Brands() {
 
 function Counter({ to, className = "" }: { to: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-10%" });
   const reduce = useReducedMotion();
-  const [n, setN] = useState(reduce ? to : 0);
+  const [n, setN] = useState(0);
+  const [seen, setSeen] = useState(false);
+
   useEffect(() => {
-    if (!inView) return;
-    if (reduce) { setN(to); return; }
-    const c = animate(0, to, { duration: 1.8, ease: [0.22, 1, 0.36, 1], onUpdate: (v) => setN(Math.round(v)) });
-    return () => c.stop();
-  }, [inView, to, reduce]);
-  return <span ref={ref} className={className}>{n}</span>;
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (reduce) {
+      setN(to);
+      return;
+    }
+    if (!seen) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const dur = 1800;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur);
+      const eased = 1 - Math.pow(1 - k, 4);
+      setN(Math.round(to * eased));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [seen, to, reduce]);
+
+  return (
+    <span ref={ref} className={className} aria-label={String(to)}>
+      <span aria-hidden="true">{n}</span>
+    </span>
+  );
 }
 
 function Famiglia() {
@@ -760,7 +794,7 @@ function StoreCard({ s }: { s: Store }) {
         <Clock size={20} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden="true" />
         <ul>{s.hoursLabel.map((h) => <li key={h}>{h}</li>)}</ul>
       </div>
-      <div className="mt-8 flex gap-3 pt-2">
+      <div className="mt-auto flex gap-3 pt-8">
         <a href={maps} target="_blank" rel="noopener noreferrer" className={`${btnBase} flex-1 bg-ink !px-4 text-white hover:bg-bosio-red`}><Navigation size={20} strokeWidth={1.5} aria-hidden="true" /> Indicazioni</a>
         <a href={`tel:${s.tel}`} className={`${btnBase} flex-1 border border-line !px-4 text-ink hover:border-ink`}>Chiama</a>
       </div>
